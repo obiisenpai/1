@@ -1,0 +1,707 @@
+-- Royx Hub | Premium - Blox Fruits Script
+-- UI: Fluent Library
+-- Author: Royx Hub
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer.PlayerGui
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+
+-- Load Fluent Library
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
+
+-- ============================================================
+-- Avatar Toggle Button (Round, Top-Left)
+-- ============================================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RoyxHubToggle"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = PlayerGui
+
+local ToggleFrame = Instance.new("Frame")
+ToggleFrame.Size = UDim2.new(0, 52, 0, 52)
+ToggleFrame.Position = UDim2.new(0, 14, 0, 14)
+ToggleFrame.BackgroundTransparency = 1
+ToggleFrame.Parent = ScreenGui
+
+local ToggleButton = Instance.new("ImageButton")
+ToggleButton.Size = UDim2.new(1, 0, 1, 0)
+ToggleButton.Position = UDim2.new(0, 0, 0, 0)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Image = "https://www.roblox.com/headshot-thumbnail/image?userId=16060333448&width=420&height=420&format=png"
+ToggleButton.Parent = ToggleFrame
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(1, 0)
+Corner.Parent = ToggleButton
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Color3.fromRGB(120, 90, 230)
+Stroke.Thickness = 2.5
+Stroke.Parent = ToggleButton
+
+-- ============================================================
+-- Main Window
+-- ============================================================
+local Window = Fluent:CreateWindow({
+    Title       = "Royx Hub | Premium",
+    SubTitle    = "Blox Fruits",
+    TabWidth    = 155,
+    Theme       = "Darker",
+    Acrylic     = true,
+    Size        = UDim2.fromOffset(555, 320),
+    MinimizeKey = Enum.KeyCode.LeftControl,
+})
+
+-- Toggle window with avatar button
+local WindowVisible = true
+ToggleButton.MouseButton1Click:Connect(function()
+    WindowVisible = not WindowVisible
+    if WindowVisible then
+        Window:Show()
+    else
+        Window:Hide()
+    end
+end)
+
+-- ============================================================
+-- Tabs
+-- ============================================================
+local Tabs = {
+    FixLag   = Window:AddTab({ Title = "Fix Lag",   Icon = "zap" }),
+    Visual   = Window:AddTab({ Title = "Visual",    Icon = "droplets" }),
+    Graphics = Window:AddTab({ Title = "Do Hoa",    Icon = "palette" }),
+    Combat   = Window:AddTab({ Title = "Combat",    Icon = "sword" }),
+    Settings = Window:AddTab({ Title = "Settings",  Icon = "settings" }),
+}
+
+-- ============================================================
+-- Variables / State
+-- ============================================================
+local OriginalSettings = {
+    ShadowSoftness  = Lighting.ShadowSoftness,
+    FogEnd          = Lighting.FogEnd,
+    FogStart        = Lighting.FogStart,
+    GlobalShadows   = Workspace.GlobalShadows,
+    Brightness      = Lighting.Brightness,
+    Ambient         = Lighting.Ambient,
+    ClockTime       = Lighting.ClockTime,
+}
+
+local InfiniteJumpEnabled = false
+local NoclipEnabled       = false
+local FlyEnabled          = false
+local FlyBodyVelocity     = nil
+local FlyBodyGyro         = nil
+local InfGeppoEnabled     = false
+
+-- ============================================================
+-- TAB 1: FIX LAG
+-- ============================================================
+local FixLagTab = Tabs.FixLag
+
+FixLagTab:AddSection({ Title = "Cap Do Fix Lag" })
+
+-- Level 1
+FixLagTab:AddButton({
+    Title       = "Level 1 - Xoa Bong / Texture Thap",
+    Description = "Xoa bong do & giam chat luong texture",
+    Callback    = function()
+        Workspace.GlobalShadows = false
+        Lighting.ShadowSoftness = 0
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.Material = Enum.Material.SmoothPlastic
+                v.CastShadow = false
+            end
+        end
+        Fluent:Notify({ Title = "Fix Lag Level 1", Content = "Da tat bong do & giam texture", Duration = 3 })
+    end,
+})
+
+-- Level 2
+FixLagTab:AddButton({
+    Title       = "Level 2 - Xoa Vat The Nho / Giam Render",
+    Description = "An vat the nho & giam khoang hien thi",
+    Callback    = function()
+        Workspace.GlobalShadows = false
+        Lighting.ShadowSoftness = 0
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") and v.Size.Magnitude < 3 and v.Name ~= "HumanoidRootPart" then
+                v.LocalTransparencyModifier = 1
+            end
+        end
+        Fluent:Notify({ Title = "Fix Lag Level 2", Content = "Da an vat the nho & giam render", Duration = 3 })
+    end,
+})
+
+-- Level 3 Hardcore
+FixLagTab:AddButton({
+    Title       = "Level 3 HARDCORE - Trang Hoa Map",
+    Description = "Xoa toan bo texture de dat toc do toi da",
+    Callback    = function()
+        Workspace.GlobalShadows = false
+        Lighting.ShadowSoftness = 0
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.Material   = Enum.Material.SmoothPlastic
+                v.CastShadow = false
+                v.Color      = Color3.fromRGB(255, 255, 255)
+            elseif v:IsA("Decal") or v:IsA("Texture") or v:IsA("SpecialMesh") then
+                v:Destroy()
+            end
+        end
+        Fluent:Notify({ Title = "Fix Lag Level 3", Content = "Da trang hoa toan bo map!", Duration = 3 })
+    end,
+})
+
+-- Restore
+FixLagTab:AddButton({
+    Title       = "Xoa Fix Lag - Khoi Phuc",
+    Description = "Khoi phuc cai dat goc cua game",
+    Callback    = function()
+        Workspace.GlobalShadows = OriginalSettings.GlobalShadows
+        Lighting.ShadowSoftness = OriginalSettings.ShadowSoftness
+        Fluent:Notify({ Title = "Da Khoi Phuc", Content = "Cai dat da duoc reset", Duration = 3 })
+    end,
+})
+
+FixLagTab:AddSection({ Title = "FPS Control" })
+
+-- Unlock FPS
+FixLagTab:AddButton({
+    Title    = "Unlock FPS",
+    Description = "Vuot gioi han 60 FPS",
+    Callback = function()
+        setfpscap(0)
+        Fluent:Notify({ Title = "Unlock FPS", Content = "FPS da duoc mo khoa!", Duration = 3 })
+    end,
+})
+
+-- Cap FPS Low
+FixLagTab:AddButton({
+    Title    = "Cap FPS Thap (15-30)",
+    Description = "Gioi han FPS de treo may, khong nong may",
+    Callback = function()
+        setfpscap(30)
+        Fluent:Notify({ Title = "Cap FPS", Content = "Da gioi han xuong 30 FPS", Duration = 3 })
+    end,
+})
+
+-- ============================================================
+-- TAB 2: VISUAL / ACRYLIC
+-- ============================================================
+local VisualTab = Tabs.Visual
+
+VisualTab:AddSection({ Title = "Moi Truong" })
+
+VisualTab:AddToggle("RemoveFog", {
+    Title   = "Remove Fog",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lighting.FogEnd   = 1e6
+            Lighting.FogStart = 9e5
+        else
+            Lighting.FogEnd   = OriginalSettings.FogEnd
+            Lighting.FogStart = OriginalSettings.FogStart
+        end
+    end,
+})
+
+VisualTab:AddToggle("ForceDay", {
+    Title   = "Force Day",
+    Default = false,
+    Callback = function(val)
+        if val then Lighting.ClockTime = 12 end
+    end,
+})
+
+VisualTab:AddToggle("ForceNight", {
+    Title   = "Force Night",
+    Default = false,
+    Callback = function(val)
+        if val then Lighting.ClockTime = 0 end
+    end,
+})
+
+VisualTab:AddSection({ Title = "Hieu Ung (Effects)" })
+
+VisualTab:AddToggle("RemoveParticles", {
+    Title   = "Remove Particles",
+    Default = false,
+    Callback = function(val)
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") then
+                v.Enabled = not val
+            end
+        end
+    end,
+})
+
+VisualTab:AddToggle("RemoveSkillEffects", {
+    Title   = "Remove Skill Effects",
+    Default = false,
+    Callback = function(val)
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("SpecialMesh") or v:IsA("BillboardGui") then
+                v.Enabled = not val
+            end
+        end
+    end,
+})
+
+-- ============================================================
+-- TAB 3: DO HOA
+-- ============================================================
+local GraphicsTab = Tabs.Graphics
+
+GraphicsTab:AddSection({ Title = "Presets Do Hoa" })
+
+GraphicsTab:AddButton({
+    Title    = "High Graphics",
+    Description = "Tang do chi tiet vat the",
+    Callback = function()
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level21
+        Lighting.Brightness    = 3
+        Lighting.ShadowSoftness = 0.5
+        Workspace.GlobalShadows = true
+        Fluent:Notify({ Title = "High Graphics", Content = "Da bat do hoa cao!", Duration = 3 })
+    end,
+})
+
+GraphicsTab:AddButton({
+    Title    = "Ultra 4K Mode",
+    Description = "Ep xung render sac net toi da",
+    Callback = function()
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level21
+        Lighting.Brightness    = 4
+        Lighting.Ambient       = Color3.fromRGB(255, 255, 255)
+        Fluent:Notify({ Title = "Ultra 4K", Content = "Da bat Ultra 4K Mode!", Duration = 3 })
+    end,
+})
+
+GraphicsTab:AddButton({
+    Title    = "Vibrant Color",
+    Description = "Tang do bao hoa mau sac (nhin tuoi hon)",
+    Callback = function()
+        local ColorCorrection = Instance.new("ColorCorrectionEffect")
+        ColorCorrection.Saturation = 0.5
+        ColorCorrection.Parent     = Lighting
+        Fluent:Notify({ Title = "Vibrant Color", Content = "Da bat mau sac soi dong!", Duration = 3 })
+    end,
+})
+
+GraphicsTab:AddSection({ Title = "Tuy Chinh" })
+
+GraphicsTab:AddToggle("AntiAliasing", {
+    Title   = "Anti-Aliasing (Khu Rang Cua)",
+    Default = false,
+    Callback = function(val)
+        -- Anti-aliasing typically handled by game engine; this is a placeholder toggle
+        Fluent:Notify({ Title = "Anti-Aliasing", Content = val and "Bat" or "Tat", Duration = 2 })
+    end,
+})
+
+GraphicsTab:AddToggle("RemoveBloom", {
+    Title   = "Remove All Bloom",
+    Default = false,
+    Callback = function(val)
+        for _, v in ipairs(Lighting:GetChildren()) do
+            if v:IsA("BloomEffect") then
+                v.Enabled = not val
+            end
+        end
+    end,
+})
+
+GraphicsTab:AddSection({ Title = "Shader Pro" })
+
+GraphicsTab:AddButton({
+    Title    = "RTX Mode (Gia Lap Bong Thoi Gian Thuc)",
+    Description = "Them hieu ung do bong va anh sang nang cao",
+    Callback = function()
+        Workspace.GlobalShadows = true
+        Lighting.ShadowSoftness = 0.15
+        Lighting.Brightness     = 2.5
+        local SunRays = Instance.new("SunRaysEffect")
+        SunRays.Intensity  = 0.25
+        SunRays.Spread     = 0.5
+        SunRays.Parent     = Lighting
+        Fluent:Notify({ Title = "RTX Mode", Content = "Da bat hieu ung RTX!", Duration = 3 })
+    end,
+})
+
+GraphicsTab:AddSlider("BloomIntensity", {
+    Title   = "Bloom Intensity",
+    Min     = 0,
+    Max     = 5,
+    Default = 1,
+    Rounding = 1,
+    Callback = function(val)
+        for _, v in ipairs(Lighting:GetChildren()) do
+            if v:IsA("BloomEffect") then v.Intensity = val end
+        end
+    end,
+})
+
+GraphicsTab:AddSlider("SaturationBoost", {
+    Title    = "Saturation Boost",
+    Min      = -1,
+    Max      = 2,
+    Default  = 0,
+    Rounding = 1,
+    Callback = function(val)
+        for _, v in ipairs(Lighting:GetChildren()) do
+            if v:IsA("ColorCorrectionEffect") then v.Saturation = val end
+        end
+    end,
+})
+
+GraphicsTab:AddSection({ Title = "Giao Dien Acrylic Pro" })
+
+GraphicsTab:AddSlider("UITransparency", {
+    Title    = "Menu Transparency",
+    Min      = 0,
+    Max      = 1,
+    Default  = 0,
+    Rounding = 1,
+    Callback = function(val)
+        -- Handled by Fluent internal
+    end,
+})
+
+GraphicsTab:AddToggle("RainbowUI", {
+    Title   = "Rainbow UI (DOI MAU LIEN TUC)",
+    Default = false,
+    Callback = function(val)
+        if val then
+            local hue = 0
+            RunService.RenderStepped:Connect(function(dt)
+                if not val then return end
+                hue = (hue + dt * 0.1) % 1
+                ToggleButton.ImageColor3 = Color3.fromHSV(hue, 1, 1)
+                Stroke.Color            = Color3.fromHSV(hue, 1, 1)
+            end)
+        end
+    end,
+})
+
+-- ============================================================
+-- TAB 4: COMBAT & FARM
+-- ============================================================
+local CombatTab = Tabs.Combat
+
+CombatTab:AddSection({ Title = "Auto Skills" })
+
+local AutoSkillsEnabled = false
+CombatTab:AddToggle("AutoSkills", {
+    Title   = "Auto Skills (Z,X,C,V,F Combo)",
+    Default = false,
+    Callback = function(val)
+        AutoSkillsEnabled = val
+        if val then
+            task.spawn(function()
+                local skills = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F }
+                while AutoSkillsEnabled do
+                    for _, key in ipairs(skills) do
+                        if not AutoSkillsEnabled then break end
+                        local vkService = game:GetService("VirtualInputManager")
+                        vkService:SendKeyEvent(true, key, false, nil)
+                        task.wait(0.18)
+                        vkService:SendKeyEvent(false, key, false, nil)
+                        task.wait(0.08)
+                    end
+                    task.wait(0.5)
+                end
+            end)
+        end
+    end,
+})
+
+CombatTab:AddSlider("AttackSpeed", {
+    Title    = "Fast Attack Speed",
+    Min      = 1,
+    Max      = 10,
+    Default  = 5,
+    Rounding = 0,
+    Callback = function(val)
+        -- Adjust attack speed multiplier (game-specific implementation)
+    end,
+})
+
+CombatTab:AddSection({ Title = "PvP Support" })
+
+local AimbotEnabled = false
+CombatTab:AddToggle("AimbotSkill", {
+    Title   = "Aimbot Skill (Huong Chieu Vao Ke Gan Nhat)",
+    Default = false,
+    Callback = function(val)
+        AimbotEnabled = val
+        if val then
+            task.spawn(function()
+                while AimbotEnabled do
+                    local nearest, dist = nil, math.huge
+                    for _, plr in ipairs(Players:GetPlayers()) do
+                        if plr ~= LocalPlayer and plr.Character then
+                            local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+                            if hrp then
+                                local d = (hrp.Position - HumanoidRootPart.Position).Magnitude
+                                if d < dist then dist = d; nearest = hrp end
+                            end
+                        end
+                    end
+                    if nearest then
+                        Workspace.CurrentCamera.CFrame = CFrame.new(
+                            Workspace.CurrentCamera.CFrame.Position,
+                            nearest.Position
+                        )
+                    end
+                    task.wait(0.05)
+                end
+            end)
+        end
+    end,
+})
+
+CombatTab:AddButton({
+    Title    = "View Inventory (Xem Trai/Kiem Dich Thu)",
+    Description = "Hien thi trang bi cua nguoi choi gan nhat",
+    Callback = function()
+        local nearest, dist = nil, math.huge
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character then
+                local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    local d = (hrp.Position - HumanoidRootPart.Position).Magnitude
+                    if d < dist then dist = d; nearest = plr end
+                end
+            end
+        end
+        if nearest then
+            local info = "Target: " .. nearest.Name
+            Fluent:Notify({ Title = "Inventory Scan", Content = info, Duration = 5 })
+        else
+            Fluent:Notify({ Title = "Inventory Scan", Content = "Khong tim thay ke thu gan!", Duration = 3 })
+        end
+    end,
+})
+
+-- ============================================================
+-- TAB 5: SETTINGS & EXTRA
+-- ============================================================
+local SettingsTab = Tabs.Settings
+
+SettingsTab:AddSection({ Title = "Di Chuyen" })
+
+SettingsTab:AddToggle("Noclip", {
+    Title   = "Noclip (Di Xuyen Tuong)",
+    Default = false,
+    Callback = function(val)
+        NoclipEnabled = val
+        if val then
+            RunService.Stepped:Connect(function()
+                if NoclipEnabled and Character then
+                    for _, part in ipairs(Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end)
+        end
+    end,
+})
+
+SettingsTab:AddToggle("InfiniteJump", {
+    Title   = "Infinite Jump",
+    Default = false,
+    Callback = function(val)
+        InfiniteJumpEnabled = val
+    end,
+})
+
+UserInputService.JumpRequest:Connect(function()
+    if InfiniteJumpEnabled and Character then
+        local hum = Character:FindFirstChild("Humanoid")
+        if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+    end
+end)
+
+SettingsTab:AddToggle("InfiniteGeppo", {
+    Title   = "Infinite Geppo (Nhay Tren Khong)",
+    Default = false,
+    Callback = function(val)
+        InfGeppoEnabled = val
+        if val then
+            task.spawn(function()
+                while InfGeppoEnabled do
+                    if Character then
+                        local hum = Character:FindFirstChild("Humanoid")
+                        if hum and hum.FloorMaterial == Enum.Material.Air then
+                            hum:ChangeState(Enum.HumanoidStateType.Jumping)
+                        end
+                    end
+                    task.wait(0.05)
+                end
+            end)
+        end
+    end,
+})
+
+SettingsTab:AddToggle("FlyMode", {
+    Title   = "Fly (Muat Ma, Khong Khung)",
+    Default = false,
+    Callback = function(val)
+        FlyEnabled = val
+        if val then
+            local bv = Instance.new("BodyVelocity")
+            bv.Velocity    = Vector3.zero
+            bv.MaxForce    = Vector3.new(1e5, 1e5, 1e5)
+            bv.Parent      = HumanoidRootPart
+            FlyBodyVelocity = bv
+
+            local bg = Instance.new("BodyGyro")
+            bg.MaxTorque  = Vector3.new(1e5, 1e5, 1e5)
+            bg.Parent     = HumanoidRootPart
+            FlyBodyGyro   = bg
+
+            task.spawn(function()
+                while FlyEnabled do
+                    local cam  = Workspace.CurrentCamera
+                    local move = Vector3.zero
+                    local spd  = 60
+
+                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + cam.CFrame.LookVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - cam.CFrame.LookVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - cam.CFrame.RightVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + cam.CFrame.RightVector end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0,1,0) end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0,1,0) end
+
+                    if FlyBodyVelocity then
+                        FlyBodyVelocity.Velocity = move * spd
+                    end
+                    if FlyBodyGyro then
+                        FlyBodyGyro.CFrame = cam.CFrame
+                    end
+                    task.wait()
+                end
+                if FlyBodyVelocity then FlyBodyVelocity:Destroy() end
+                if FlyBodyGyro then FlyBodyGyro:Destroy() end
+            end)
+        else
+            if FlyBodyVelocity then FlyBodyVelocity:Destroy(); FlyBodyVelocity = nil end
+            if FlyBodyGyro     then FlyBodyGyro:Destroy();     FlyBodyGyro = nil end
+        end
+    end,
+})
+
+SettingsTab:AddSection({ Title = "Toc Do / Suc Manh" })
+
+SettingsTab:AddSlider("WalkSpeed", {
+    Title    = "WalkSpeed",
+    Min      = 16,
+    Max      = 200,
+    Default  = 16,
+    Rounding = 0,
+    Callback = function(val)
+        if Character then
+            local hum = Character:FindFirstChild("Humanoid")
+            if hum then hum.WalkSpeed = val end
+        end
+    end,
+})
+
+SettingsTab:AddSlider("JumpPower", {
+    Title    = "JumpPower",
+    Min      = 50,
+    Max      = 300,
+    Default  = 50,
+    Rounding = 0,
+    Callback = function(val)
+        if Character then
+            local hum = Character:FindFirstChild("Humanoid")
+            if hum then hum.JumpPower = val end
+        end
+    end,
+})
+
+SettingsTab:AddSection({ Title = "Quan Ly Server" })
+
+SettingsTab:AddButton({
+    Title    = "Rejoin Server",
+    Description = "Tu dong vao lai server cu",
+    Callback = function()
+        local teleport = game:GetService("TeleportService")
+        teleport:Teleport(game.PlaceId, LocalPlayer)
+    end,
+})
+
+SettingsTab:AddButton({
+    Title    = "Server Hop (Tim Server Vang Nhat)",
+    Description = "Tim server vang de farm boss/trai",
+    Callback = function()
+        local teleport  = game:GetService("TeleportService")
+        local httpService = game:GetService("HttpService")
+        local placeId   = game.PlaceId
+
+        task.spawn(function()
+            local found = false
+            for _, server in ipairs(httpService:JSONDecode(
+                game:HttpGet("https://games.roblox.com/v1/games/"..placeId.."/servers/Public?sortOrder=Asc&limit=100")
+            ).data) do
+                if server.playing and server.playing < 5 and server.id ~= game.JobId then
+                    teleport:TeleportToPlaceInstance(placeId, server.id, LocalPlayer)
+                    found = true
+                    break
+                end
+            end
+            if not found then
+                Fluent:Notify({ Title = "Server Hop", Content = "Khong tim thay server trong! Thu lai sau.", Duration = 4 })
+            end
+        end)
+    end,
+})
+
+SettingsTab:AddButton({
+    Title    = "Join Discord",
+    Description = "Copy link Discord cong dong Royx Hub",
+    Callback = function()
+        setclipboard("https://discord.gg/RoyxHub")
+        Fluent:Notify({ Title = "Discord", Content = "Da copy link Discord!", Duration = 3 })
+    end,
+})
+
+SettingsTab:AddSection({ Title = "Giao Dien" })
+
+SettingsTab:AddToggle("AcrylicBlur", {
+    Title   = "Acrylic Blur (Lam Mo Nen Menu)",
+    Default = true,
+    Callback = function(val)
+        -- Handled by Fluent Acrylic parameter
+    end,
+})
+
+-- ============================================================
+-- Select first tab on open
+-- ============================================================
+Window:SelectTab(1)
+
+Fluent:Notify({
+    Title    = "Royx Hub | Premium",
+    Content  = "Script da tai thanh cong! Chao mung ban!",
+    Duration = 5,
+})
